@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blackjack Kartenzähl-Trainer</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎰 Kartenzähl-Trainer</h1>
+            <div class="header-stats">
+                <div class="stat-box">
+                    <span class="stat-label">Karten gezeigt:</span>
+                    <span id="cardsShown" class="stat-value">0</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">Geschwindigkeit:</span>
+                    <span id="speedDisplay" class="stat-value">Mittel</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Speed Control -->
+        <div class="speed-control">
+            <h3>⚡ Geschwindigkeit wählen:</h3>
+            <div class="speed-buttons">
+                <button onclick="trainer.setSpeed('slow')" class="speed-btn">Langsam (2s)</button>
+                <button onclick="trainer.setSpeed('medium')" class="speed-btn active">Mittel (1s)</button>
+                <button onclick="trainer.setSpeed('fast')" class="speed-btn">Schnell (0.5s)</button>
+                <button onclick="trainer.setSpeed('veryfast')" class="speed-btn">Sehr schnell (0.3s)</button>
+            </div>
+        </div>
+
+        <!-- Card Display Area -->
+        <div class="card-display-area">
+            <div id="currentCard" class="current-card-display">
+                <div class="waiting-message">Klicke "Start Training" um zu beginnen</div>
+            </div>
+            <div id="cardCounter" class="card-counter">Karte 0 / 0</div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="progress-container">
+            <div id="progressBar" class="progress-bar"></div>
+            <div class="progress-label">Schuh-Fortschritt</div>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls">
+            <div class="main-controls">
+                <button id="startBtn" onclick="trainer.startTraining()" class="game-btn primary">Start Training</button>
+                <button id="pauseBtn" onclick="trainer.pauseTraining()" class="game-btn secondary" disabled>Pause</button>
+                <button id="stopBtn" onclick="trainer.stopTraining()" class="game-btn secondary" disabled>Stop</button>
+            </div>
+        </div>
+
+        <!-- Answer Input -->
+        <div id="answerSection" class="answer-section" style="display: none;">
+            <h2>📝 Deine Antwort</h2>
+            <div class="answer-inputs">
+                <div class="input-group">
+                    <label for="runningCountInput">Running Count:</label>
+                    <input type="number" id="runningCountInput" placeholder="z.B. 5">
+                </div>
+                <div class="input-group">
+                    <label for="trueCountInput">True Count:</label>
+                    <input type="number" step="0.1" id="trueCountInput" placeholder="z.B. 2.5">
+                </div>
+            </div>
+            <button onclick="trainer.checkAnswer()" class="game-btn primary">Antwort prüfen</button>
+        </div>
+
+        <!-- Result Display -->
+        <div id="resultSection" class="result-section" style="display: none;">
+            <h2 id="resultTitle">Ergebnis</h2>
+            <div id="resultContent" class="result-content"></div>
+            <button onclick="trainer.nextRound()" class="game-btn primary">Nächster Schuh</button>
+        </div>
+
+        <!-- Statistics -->
+        <div class="statistics">
+            <h3>📊 Deine Statistiken</h3>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <span class="stat-name">Durchgänge:</span>
+                    <span id="totalRounds">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-name">Korrekt:</span>
+                    <span id="correctAnswers">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-name">Falsch:</span>
+                    <span id="incorrectAnswers">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-name">Genauigkeit:</span>
+                    <span id="accuracy">0%</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-name">Ø Running Count Fehler:</span>
+                    <span id="avgRunningError">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-name">Ø True Count Fehler:</span>
+                    <span id="avgTrueError">0.0</span>
+                </div>
+            </div>
+            <button onclick="trainer.resetStats()" class="game-btn secondary">Statistiken zurücksetzen</button>
+        </div>
+
+        <!-- Card Counting Tutorial -->
+        <div class="tutorial">
+            <h3>🎓 Kartenzähl-Anleitung (Hi-Lo System)</h3>
+            <div class="tutorial-content">
+                <div class="tutorial-section">
+                    <h4>Grundlagen:</h4>
+                    <ul>
+                        <li><strong>2-6:</strong> +1 (niedrige Karten)</li>
+                        <li><strong>7-9:</strong> 0 (neutrale Karten)</li>
+                        <li><strong>10, J, Q, K, Ass:</strong> -1 (hohe Karten)</li>
+                    </ul>
+                </div>
+                <div class="tutorial-section">
+                    <h4>Running Count:</h4>
+                    <ul>
+                        <li>Zähle jede Karte mit dem entsprechenden Wert</li>
+                        <li>Addiere/Subtrahiere fortlaufend im Kopf</li>
+                        <li>Start bei 0 mit neuem Schuh</li>
+                    </ul>
+                </div>
+                <div class="tutorial-section">
+                    <h4>True Count:</h4>
+                    <ul>
+                        <li>True Count = Running Count ÷ verbleibende Decks</li>
+                        <li>Gibt die echte Stärke des Counts an</li>
+                        <li>Wichtig für Einsatz-Entscheidungen im Casino</li>
+                        <li>Beispiel: RC = 6, 3 Decks übrig → TC = 2.0</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
